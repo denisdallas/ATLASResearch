@@ -1,7 +1,105 @@
-import React from 'react';
-import { Html } from '@react-three/drei';
+import React, { useEffect, useMemo } from 'react';
 import * as THREE from 'three';
 import type { SpatialMarker } from '../../types/atlas';
+
+interface MarkerLabelSpriteProps {
+  label: string;
+  isSelected: boolean;
+  isUserCreated?: boolean;
+  onSelect?: () => void;
+}
+
+function MarkerLabelSprite({
+  label,
+  isSelected,
+  isUserCreated,
+  onSelect,
+}: MarkerLabelSpriteProps) {
+  const { texture, aspect } = useMemo(() => {
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    const fontSize = 26;
+    const padX = 20;
+    const height = 52;
+    let textWidth = 140;
+
+    if (ctx) {
+      ctx.font = `600 ${fontSize}px "IBM Plex Mono", ui-monospace, monospace`;
+      textWidth = Math.ceil(ctx.measureText(label).width);
+    }
+
+    const width = Math.max(120, textWidth + padX * 2);
+    canvas.width = width;
+    canvas.height = height;
+
+    if (ctx) {
+      ctx.clearRect(0, 0, width, height);
+
+      // Background plate
+      ctx.fillStyle = isSelected ? 'rgba(11, 14, 20, 0.96)' : 'rgba(11, 14, 20, 0.86)';
+      ctx.strokeStyle = isSelected
+        ? isUserCreated
+          ? '#fbbf24'
+          : '#38bdf8'
+        : 'rgba(71, 85, 105, 0.85)';
+      ctx.lineWidth = isSelected ? 3 : 2;
+
+      const r = 6;
+      ctx.beginPath();
+      ctx.moveTo(r, 2);
+      ctx.lineTo(width - r, 2);
+      ctx.quadraticCurveTo(width - 2, 2, width - 2, r);
+      ctx.lineTo(width - 2, height - r);
+      ctx.quadraticCurveTo(width - 2, height - 2, width - r, height - 2);
+      ctx.lineTo(r, height - 2);
+      ctx.quadraticCurveTo(2, height - 2, 2, height - r);
+      ctx.lineTo(2, r);
+      ctx.quadraticCurveTo(2, 2, r, 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Label text
+      ctx.font = `600 ${fontSize}px "IBM Plex Mono", ui-monospace, monospace`;
+      ctx.fillStyle = isSelected ? '#e0f2fe' : '#cbd5e1';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, width / 2, height / 2 + 1);
+    }
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.needsUpdate = true;
+
+    return { texture: tex, aspect: width / height };
+  }, [label, isSelected, isUserCreated]);
+
+  useEffect(() => {
+    return () => {
+      texture.dispose();
+    };
+  }, [texture]);
+
+  const spriteHeight = 0.85;
+  const spriteWidth = spriteHeight * aspect;
+
+  return (
+    <sprite
+      position={[0, 2.75, 0]}
+      scale={[spriteWidth, spriteHeight, 1]}
+      onClick={(e) => {
+        if (onSelect) {
+          e.stopPropagation();
+          onSelect();
+        }
+      }}
+    >
+      <spriteMaterial map={texture} transparent depthTest={true} depthWrite={false} />
+    </sprite>
+  );
+}
 
 interface SpatialMarkersLayerProps {
   markers: SpatialMarker[];
@@ -67,27 +165,12 @@ export function SpatialMarkersLayer({
             </mesh>
 
             {showLabels && (
-              <Html
-                position={[0, 2.45, 0]}
-                center
-                distanceFactor={26}
-                style={{ pointerEvents: onSelectMarker ? 'auto' : 'none' }}
-              >
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onSelectMarker?.(marker.id);
-                  }}
-                  className={`px-2 py-0.5 text-[10px] font-mono whitespace-nowrap rounded border transition-colors ${
-                    isSelected
-                      ? 'bg-[#0B0E14]/95 border-sky-400 text-sky-200'
-                      : 'bg-[#0B0E14]/85 border-slate-700 text-slate-300 hover:border-sky-500/70'
-                  }`}
-                >
-                  {marker.label}
-                </button>
-              </Html>
+              <MarkerLabelSprite
+                label={marker.label}
+                isSelected={isSelected}
+                isUserCreated={marker.userCreated}
+                onSelect={onSelectMarker ? () => onSelectMarker(marker.id) : undefined}
+              />
             )}
           </group>
         );

@@ -110,10 +110,42 @@ export function AiResearchLabView() {
         mimeType: uploadedImage.mimeType,
         focusPrompt: focusPrompt.trim() || undefined,
       });
+
+      const rawPayload = res as unknown as {
+        model?: string;
+        analyzedAt?: string;
+        result?: unknown;
+        data?: unknown;
+      };
+      const candidate = rawPayload?.result ?? rawPayload?.data;
+
+      if (
+        !candidate ||
+        typeof candidate !== 'object' ||
+        Array.isArray(candidate) ||
+        typeof (candidate as { sceneSummary?: unknown }).sceneSummary !== 'string'
+      ) {
+        throw new Error(
+          'Received an invalid or incomplete aerial analysis payload from the server.'
+        );
+      }
+
+      const parsed = candidate as Partial<AerialAnalysisResult> & { sceneSummary: string };
+      const normalizedData: AerialAnalysisResult = {
+        sceneSummary: parsed.sceneSummary,
+        detectedObjects: Array.isArray(parsed.detectedObjects) ? parsed.detectedObjects : [],
+        environmentalObservations: Array.isArray(parsed.environmentalObservations)
+          ? parsed.environmentalObservations
+          : [],
+        limitationsAndUncertainty: Array.isArray(parsed.limitationsAndUncertainty)
+          ? parsed.limitationsAndUncertainty
+          : [],
+      };
+
       setAnalysisResult({
-        model: res.model,
-        analyzedAt: res.analyzedAt,
-        data: res.result,
+        model: rawPayload.model || aiStatus.model,
+        analyzedAt: rawPayload.analyzedAt || new Date().toISOString(),
+        data: normalizedData,
       });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Aerial imagery analysis failed.';
