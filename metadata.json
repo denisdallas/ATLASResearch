@@ -1,0 +1,6 @@
+{
+  "name": "ATLAS",
+  "description": "Autonomous Terrain & Location Analysis System — experimental aerospace simulation, 3D spatial exploration, and AI aerial imagery research platform.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
