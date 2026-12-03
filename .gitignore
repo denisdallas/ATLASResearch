@@ -6,3 +6,7 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Local deployment and TypeScript output
+.vercel/
+*.tsbuildinfo

@@ -88,14 +88,7 @@ async function startServer() {
       typeof body.focusPrompt === 'string' ? body.focusPrompt.trim().slice(0, 500) : '';
 
     try {
-      const ai = new GoogleGenAI({
-        apiKey,
-        httpOptions: {
-          headers: {
-            'User-Agent': 'aistudio-build',
-          },
-        },
-      });
+      const ai = new GoogleGenAI({ apiKey });
 
       const instruction = [
         'You are an aerial & spatial remote-sensing research analyst for ATLAS (Autonomous Terrain & Location Analysis System).',
@@ -198,12 +191,12 @@ async function startServer() {
         result: parsed,
       });
     } catch (err: unknown) {
-      const message =
-        err instanceof Error ? err.message : 'Unexpected error communicating with Gemini API.';
-      console.error('[ATLAS AI] Gemini analyze error:', message);
+      const details =
+        err instanceof Error ? err.message : 'Unexpected Gemini API error.';
+      console.error('[ATLAS AI] Gemini analyze error:', details);
       res.status(502).json({
         error: 'GEMINI_UPSTREAM_ERROR',
-        message: `Gemini API analysis failed: ${message}`,
+        message: 'Gemini analysis failed. Check the server log for details.',
       });
     }
   });

@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "react-example",
+      "name": "greenstone-atlas",
       "dependencies": {
         "@google/genai": "^3.6.1",
         "@react-three/drei": "^10.7.9",
