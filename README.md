@@ -1,6 +1,6 @@
-# Greenstone — ATLAS Research Environment
+# ATLAS
 
-ATLAS (Autonomous Terrain & Location Analysis System) is an experimental browser application in the Greenstone repository. It combines a simulated drone flight environment, a 3D terrain explorer, and optional server-side aerial-image analysis through Google Gemini.
+ATLAS (Autonomous Terrain & Location Analysis System) is an experimental browser application that combines a simulated drone flight environment, a 3D terrain explorer, and optional server-side aerial-image analysis through Google Gemini.
 
 ## What is implemented
 
@@ -24,7 +24,12 @@ Requirements: Bun 1.x and Node.js 22.12 or later.
 
 ```sh
 bun install --frozen-lockfile
-Copy-Item .env.example .env  # PowerShell
+```
+
+On Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
 bun run dev
 ```
 
